@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Rolly's Sky Docks</title>
+<meta name="claude:search" content="A 3D rolling platformer in the browser. A little mouse postman balances on a wheel, jumps and glides with its scarf across sky docks and forest trails to deliver a parcel. 100 levels in ten worlds that get harder: sky docks, a forest, a candy bakery, a garden of giant books, a snowy village, dream clouds and a crystal cave, a new daily route, checkpoints, stars, and a shop with wheels, hats, cozy outfits, scarves and fur colours. Playable in 14 languages. Touch joystick or keyboard, similar to monkey-ball style games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#e03a2f;--ink:#1f2f3d;--cream:#fff8ea;--blue:#2b6ea3;--sun:#ffc93c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#8fc1ea;color:var(--ink);font:500 16px/1.4 Fredoka,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#stage{position:fixed;inset:0;touch-action:none}#stage canvas{display:block}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+svg.i{width:1.25em;height:1.25em;vertical-align:-.27em;flex:none}
+.hide{display:none!important}
+html[lang=ja] body,html[lang=ru] body{font-family:'M PLUS Rounded 1c',system-ui,sans-serif;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#loading{position:fixed;inset:0;z-index:20;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:20px;text-align:center;color:#fff;background:linear-gradient(#3f92dc,#8fc8f0 52%,#eaf5f6 76%)}
+#loading.gone{opacity:0;transition:opacity .35s;pointer-events:none}
+#ltt{margin:0;font-size:clamp(42px,13vw,80px);line-height:.98;font-weight:700;-webkit-text-stroke:9px var(--ink);paint-order:stroke;max-width:12em}
+#lart{position:relative;width:min(300px,74vw,44vh);aspect-ratio:1}
+#lart svg{position:absolute;display:block}#lm{left:13%;top:0;width:74%}#lw{left:27%;top:53%;width:46%;will-change:transform;animation:lroll 1.5s linear infinite}
+#lart::after{content:"";position:absolute;left:-60vw;right:-60vw;top:98.5%;height:60vh;background:repeating-linear-gradient(90deg,#c8894e 0 58px,#8a5630 58px 62px) 0 14px,#e2a868;background-repeat:repeat-x,no-repeat;border-top:5px solid #f0c088;will-change:transform;animation:lgo 1s linear infinite}
+.lc{position:absolute;height:9vh;width:34vh;border-radius:9vh;background:#fff;opacity:.85;will-change:transform;animation:lcl 16s linear infinite}
+.lc::after{content:"";position:absolute;left:22%;bottom:30%;width:44%;aspect-ratio:1;border-radius:50%;background:#fff}
+@keyframes lroll{to{transform:rotate(360deg)}}@keyframes lgo{to{transform:translateX(-62px)}}@keyframes lcl{from{transform:translateX(110vw)}to{transform:translateX(-60vw)}}
+#lbox{position:relative;width:min(340px,86%);z-index:1}#ltrack{height:26px;border-radius:26px;background:var(--ink);padding:5px;overflow:hidden}#ltrack div{height:100%;border-radius:20px;overflow:hidden}
+#lbar{display:block;height:100%;background:var(--sun);transform-origin:0 50%;transform:scaleX(.06);transition:transform .12s}
+#lpc{position:absolute;inset:0 0 auto;line-height:26px;font-size:14px;font-weight:700;-webkit-text-stroke:3px var(--ink);paint-order:stroke}
+#ltip{margin:10px 0 0;min-height:2.8em;font-weight:600;font-size:18px;-webkit-text-stroke:4px var(--ink);paint-order:stroke}#lre{pointer-events:auto;font-size:30px;width:60px;height:60px;border-radius:50%;background:var(--red);color:#fff}
+@media(max-height:480px){#ltt{font-size:36px}#ltip{min-height:0;font-size:15px}}
+</style>
+<div id="loading">
+ <div class="lc" style="top:9%"></div><div class="lc" style="top:34%;scale:.6;animation-delay:-9s"></div>
+ <h1 id="ltt">Rolly's<br>Sky Docks</h1>
+ <div id="lart">
+  <svg id="lw" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#1f4f78"/><circle cx="50" cy="50" r="42" fill="#d79a5a"/><g fill="none" stroke="#a8693a" stroke-width="2"><circle cx="50" cy="50" r="33"/><circle cx="50" cy="50" r="24"/></g><path d="M28 34h44v32H28z" fill="#fff8ea" stroke="#e03a2f" stroke-width="4"/><path d="m28 34 22 19 22-19" fill="none" stroke="#e03a2f" stroke-width="4"/></svg>
+  <svg id="lm" viewBox="0 0 200 160"><path d="M52 128c-30 4-40-16-26-30" fill="none" stroke="#f3a0ad" stroke-width="7" stroke-linecap="round"/><ellipse cx="84" cy="146" rx="15" ry="9" fill="#f3a0ad"/><ellipse cx="118" cy="146" rx="15" ry="9" fill="#f3a0ad"/><path d="M30 88h32v34H30z" fill="#c98d4f"/><path d="M43 88h7v34h-7z" fill="#e03a2f"/><path d="M60 142c-4-34 8-50 40-50s44 16 40 50z" fill="#e9b04c"/><path d="M59 124h82" stroke="#fff3dc" stroke-width="7" stroke-dasharray="7 5"/><circle cx="55" cy="26" r="24" fill="#eccb9c"/><circle cx="55" cy="26" r="14" fill="#f7a8b4"/><circle cx="147" cy="26" r="24" fill="#eccb9c"/><circle cx="147" cy="26" r="14" fill="#f7a8b4"/><ellipse cx="101" cy="58" rx="52" ry="42" fill="#f5d9ae"/><ellipse cx="108" cy="75" rx="24" ry="17" fill="#fffaf0"/><g fill="#2a1712"><ellipse cx="82" cy="57" rx="10" ry="12"/><ellipse cx="131" cy="57" rx="10" ry="12"/></g><g fill="#fff"><circle cx="86" cy="52" r="4"/><circle cx="135" cy="52" r="4"/></g><g fill="#ff9fb0"><ellipse cx="67" cy="73" rx="8" ry="5"/><ellipse cx="144" cy="73" rx="7" ry="5"/></g><ellipse cx="109" cy="67" rx="6" ry="4.5" fill="#f58a9c"/><path d="M99 76q5 7 10 0q5 7 10 0" fill="none" stroke="#5a3528" stroke-width="2.5" stroke-linecap="round"/><path d="M62 95c24 12 56 12 78 0l-3 12c-22 10-50 10-72 0z" fill="#d42c23"/><path d="M58 27c4-20 80-26 88-4l-2 10H60z" fill="#2b6ea3"/><path d="M60 32c26-9 62-9 98 3-20 7-70 9-98 4z" fill="#173f60"/></svg>
+ </div>
+ <div id="lbox"><div id="ltrack"><div><span id="lbar"></span></div></div><div id="lpc">6%</div><p id="ltip"></p><button id="lre" class="hide" onclick="location.reload()" aria-label="Reload">↻</button></div>
+</div>
+<script>window.t0=performance.now()</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="cheese" viewBox="0 0 24 24"><path d="M2 13 20 4c2 2 2.5 5 2 9z" fill="#ffd75e"/><path d="M2 13h20v7H2z" fill="#f7b52c"/><circle cx="8" cy="16.5" r="1.8" fill="#d98e12"/><circle cx="16" cy="17" r="1.4" fill="#d98e12"/><circle cx="15" cy="10" r="1.5" fill="#e6a21c"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3 6.6 7.1.8-5.3 4.8 1.5 7.1L12 17.7 5.7 21.3l1.5-7.1L1.9 9.4 9 8.6z" fill="currentColor"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><path d="M3 7h18v14H3z" fill="#c98d4f"/><path d="M3 7l3-4h12l3 4z" fill="#e0a868"/><path d="M10 3h4v18h-4z" fill="#e03a2f"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="4" y="10" width="16" height="11" rx="3" fill="currentColor"/></symbol>
+<symbol id="jump" viewBox="0 0 24 24"><path d="M3 12a9 8 0 0 1 18 0c-2-1.6-4-1.6-6 0-2-1.6-4-1.6-6 0-2-1.6-4-1.6-6 0z" fill="#fff"/><path d="M4 12l8 9 8-9M9.5 12.5 12 21l2.5-8.5" fill="none" stroke="#fff" stroke-width="1.3"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></symbol>
+<symbol id="son" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="M16 8.5c2 2 2 5 0 7M18.5 6c3.5 3.5 3.5 8.5 0 12" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="soff" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="2.2"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3.5 9h17M3.5 15h17"/></g></symbol>
+<symbol id="wind" viewBox="0 0 24 24"><path d="M2 9h12a3 3 0 1 0-3-3M2 13h17a3 3 0 1 1-3 3M2 17h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+</svg>
+<div id="stage"></div>
+
+<style>
+#hud{position:fixed;inset:0 0 auto;display:grid;grid-template-columns:1fr auto 1fr;padding:10px 12px;pointer-events:none;gap:8px;color:#fff}
+#hud>div{display:flex;gap:6px;align-items:flex-start}#hud>div:last-child{flex-direction:column;align-items:flex-end}
+.pill{background:rgba(20,38,56,.66);border-radius:99px;padding:5px 12px;font-weight:600;white-space:nowrap}
+.rnd{pointer-events:auto;background:rgba(20,38,56,.66);color:#fff;border-radius:50%;width:44px;height:44px;font-size:19px;display:grid;place-items:center;padding:0;flex:none}
+#tm{text-align:center;font-weight:700;font-size:40px;line-height:1;-webkit-text-stroke:5px var(--ink);paint-order:stroke;display:block!important}
+#tm.low{color:var(--sun)}#tm small{display:block;font-size:13px;font-weight:600;-webkit-text-stroke:3px var(--ink);margin-top:3px}
+#gust{position:fixed;top:92px;left:50%;translate:-50%;background:var(--sun);color:var(--ink);border-radius:99px;padding:5px 14px;font-weight:700;pointer-events:none}
+#ban{position:fixed;inset:27% 10px auto;text-align:center;font-size:clamp(44px,13vw,92px);line-height:1;font-weight:700;color:#fff;-webkit-text-stroke:8px var(--ink);paint-order:stroke;pointer-events:none}
+#ban small{display:block;font-size:20px;line-height:1.25;-webkit-text-stroke:5px var(--ink);margin-top:10px}
+.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:scale(.3);opacity:0}}
+#jb{position:fixed;right:18px;bottom:26px;width:92px;height:92px;border-radius:50%;padding:0;touch-action:none;background:conic-gradient(var(--sun) var(--g,100%),rgba(20,38,56,.5) 0);display:grid;place-items:center}
+#jb span{width:78px;height:78px;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}#jb svg{width:44px;height:44px}#jb.on span{background:#b92a21}
+#joy{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:3px solid rgba(255,255,255,.7);background:rgba(255,255,255,.15);pointer-events:none}
+#knob{position:absolute;left:31px;top:31px;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#rt0{position:relative;width:min(150px,38vw);height:8px;margin:7px auto 0;background:rgba(20,38,56,.66);border-radius:9px}#rfill{position:absolute;inset:2px;border-radius:9px;background:var(--sun);transform-origin:0 50%;transform:scaleX(0)}#rdots i{position:absolute;top:-1px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#fff;border:2px solid var(--ink)}#rdots .on{background:#57c95b}
+</style>
+<div id="hud" class="hide">
+ <div><button class="rnd" id="pz" aria-label="Pause"><svg class="i"><use href="#pause"/></svg></button></div>
+ <div id="tm"><span id="tmv">60</span><small id="tmp"></small><div id="rt0"><div id="rfill"></div><div id="rdots"></div></div></div>
+ <div><span class="pill"><svg class="i"><use href="#cheese"/></svg> <span id="hc">0/0</span></span><span class="pill" id="hb"></span></div>
+</div>
+<div id="gust" class="hide"><svg class="i"><use href="#wind"/></svg> <span id="gtx"></span></div>
+<div id="ban" class="hide"></div>
+<div id="joy" class="hide"><div id="knob"></div></div>
+<button id="jb" class="hide" aria-label="Jump, hold to glide"><span><svg><use href="#jump"/></svg></span></button>
+
+<style>
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:14px}
+.btn{display:block;width:100%;background:var(--red);color:#fff;font-size:20px;font-weight:700;border-radius:18px;padding:11px 14px;box-shadow:0 5px 0 #9e231b}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #9e231b}
+.btn.b{background:var(--blue);box-shadow:0 5px 0 #1b4a70}.btn.y{background:var(--sun);color:var(--ink);box-shadow:0 5px 0 #c98f10}
+#home{justify-content:space-between;pointer-events:none}#home>*{pointer-events:auto}
+#home h1{margin:52px 0 0;text-align:center;font-size:clamp(46px,14vw,84px);line-height:.95;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke;font-weight:700;pointer-events:none}
+#hbtn{width:min(420px,100%);display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:12px}#hbtn .btn:first-child{grid-column:1/-1;font-size:28px;padding:14px}
+#hbtn small{display:block;font-size:14px;font-weight:600}
+.corner{position:fixed;top:10px;right:12px;display:flex;gap:8px;align-items:center;color:#fff}
+</style>
+<div id="home" class="scr hide">
+ <h1>Rolly's<br>Sky Docks</h1>
+ <div id="hbtn"><button class="btn" id="bPlay"></button><button class="btn b" id="bMap" data-i="levels"></button><button class="btn b" id="bShop" data-i="shop"></button><button class="btn y" id="bDay" style="grid-column:1/-1"><span data-i="daily"></span><small id="dayT"></small></button></div>
+</div>
+<div class="corner hide" id="corner"><span class="pill"><svg class="i"><use href="#cheese"/></svg> <span id="wal">0</span></span><button class="rnd" id="bLang" aria-label="Language"><svg class="i"><use href="#globe"/></svg></button><button class="rnd" id="mute" aria-label="Sound"><svg class="i"><use id="mui" href="#son"/></svg></button></div>
+
+<style>
+.sheet{background:var(--cream);border-radius:26px;width:min(560px,100%);padding:16px;box-shadow:0 8px 0 #8a5a36}
+#map{background:rgba(20,45,72,.5);justify-content:center}#map .sheet{max-height:calc(100% - 50px);overflow-y:auto;margin-top:46px}
+.sheet header{display:flex;justify-content:space-between;align-items:center;gap:10px}.sheet h2{margin:0;font-size:28px;line-height:1.1;font-weight:700}
+.x{background:var(--ink);color:#fff;border-radius:14px;padding:0 16px;height:44px;font-weight:600}
+.w{margin-top:14px;border-radius:18px;padding:10px 12px 12px;color:#fff}.w h3{margin:0;font-size:18px;font-weight:700}.w p{margin:0 0 8px;font-size:14px}
+.ls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.ls button{background:var(--cream);color:var(--ink);border-radius:13px;height:62px;font-weight:700;font-size:21px;line-height:1.1;padding:0}
+.ls button:disabled{background:rgba(255,255,255,.3);color:#fff;cursor:not-allowed}
+.st{display:flex;justify-content:center;color:#d9ccb4;font-size:12px}.st .on{color:#f0a500}
+#shop{justify-content:flex-end;pointer-events:none}#shop .sheet{pointer-events:auto;height:46%;display:flex;flex-direction:column}
+.tabs{display:flex;gap:5px;margin:10px 0;overflow-x:auto;flex:none}.tabs button{flex:1 0 auto;padding:0 9px;font-size:clamp(13px,3.7vw,16px);background:#eadfc8;border-radius:12px;height:44px;font-weight:600}.tabs .on{background:var(--blue);color:#fff}
+#goods{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:7px;align-content:start;grid-auto-rows:max-content;flex:1}
+#goods button{background:#fff;border:3px solid #eadfc8;border-radius:16px;padding:4px 4px 6px;font-weight:600;font-size:14px;line-height:1.2}#goods .on{border-color:var(--red)}
+#goods img{display:block;width:100%;aspect-ratio:1;border-radius:11px;margin-bottom:4px}#langs{background:rgba(20,45,72,.5);justify-content:center}#langs .sheet{max-height:100%;overflow-y:auto}#ll{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}#ll button{background:#fff;border:3px solid #eadfc8;border-radius:14px;min-height:48px;font-weight:600;font-size:17px}#ll .on{border-color:var(--red)}#sum{margin-inline-start:auto;color:#a86a00;white-space:nowrap}#goods small{font-size:13px;overflow-wrap:anywhere;display:block;color:#6c5d4b}
+@media(min-aspect-ratio:1/1){#home,#shop{align-items:flex-start;padding-left:4vw}#home h1{margin-top:3vh;font-size:clamp(38px,15vh,84px);width:min(420px,46vw)}#hbtn,#shop .sheet{width:min(420px,46vw)}#hbtn .btn{padding:8px}#hbtn .btn:first-child{padding:10px;font-size:24px}#shop .sheet{height:100%}}
+@media(max-height:480px){.scr .sheet h2{font-size:24px}#rst{font-size:34px}#res .sheet .btn,#pau .sheet .btn{padding:6px;font-size:17px}#rl{margin:4px 0 8px}#res .btn+.btn,#pau .btn+.btn{margin-top:9px}#res,#pau{overflow-y:auto}}
+#toast{position:fixed;left:50%;top:40%;translate:-50%;background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-weight:600;pointer-events:none;max-width:88vw;width:max-content;text-align:center}
+#res,#pau{background:rgba(20,45,72,.45);justify-content:center}#res .sheet,#pau .sheet{width:min(380px,100%);text-align:center}
+#res h2,#pau h2{font-size:38px;margin-bottom:4px}#rst{display:flex;justify-content:center;font-size:58px;color:#dccfb8;margin:2px 0}#rst .on{color:#f5ab0a}
+#rl{text-align:left;margin:8px 0 14px;display:grid;gap:4px}#rl div{display:flex;justify-content:space-between;gap:10px;background:#f4e9d2;border-radius:10px;padding:5px 12px}
+.sheet .btn+.btn{margin-top:13px}
+</style>
+<div id="map" class="scr hide"><div class="sheet"><header><h2 id="mapT" data-i="levels"></h2><b id="sum"></b><button class="x" data-home data-i="back"></button></header><div id="worlds"></div></div></div>
+<div id="shop" class="scr hide"><div class="sheet"><header><h2 data-i="shop"></h2><button class="x" data-home data-i="back"></button></header><div class="tabs" id="tabs"></div><div id="goods"></div></div></div>
+<div id="pau" class="scr hide"><div class="sheet"><h2 data-i="paused"></h2><p id="ptip" style="margin:0 0 12px"></p><button class="btn" id="pGo" data-i="keep"></button><button class="btn b" id="pRe" data-i="restart"></button><button class="btn b" data-home data-i="menu"></button></div></div>
+<div id="res" class="scr hide"><div class="sheet"><h2 id="rt"></h2><div id="rst"></div><div id="rl"></div><button class="btn" id="rNext" data-i="next"></button><button class="btn b" id="rRe" data-i="again"></button><button class="btn b" data-home data-i="menu"></button></div></div>
+<div id="langs" class="scr hide"><div class="sheet"><header><h2 data-i="lang"></h2><button class="x" data-home data-i="back"></button></header><div id="ll"></div></div></div>
+<div id="toast" class="hide"></div>
+
+<script>document.getElementById('lbar').style.transform='scaleX(.18)';document.getElementById('lpc').textContent='18%'</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script>
+function game(){
