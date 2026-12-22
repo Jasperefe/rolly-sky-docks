@@ -34,11 +34,11 @@ function parse(src){const p=x=>{const m=x.match(/^([a-zA-Z>]+)(.*)$/);return[m[1
  return src.split(';').map(s=>{const[t,...it]=s.trim().split(/\s+/);return{k:p(t),it:it.map(p)};});}
 
 /* ================= SAVE ================= */
-const FRESH=()=>({v:4,open:[],lang:'',unlocked:0,best:{},cheese:0,own:['w0','h1','s0','f0','f7','o0','o1'],use:{w:'w0',h:'h1',s:'s0',f:'f0',o:'o1'},mute:0,daily:{}});
+const FRESH=()=>({v:4,lang:'',last:null,mus:1,gift:null,spin:0,bag:{s:0,m:0},done:0,party:0,vid:{},unlocked:0,best:{},cheese:0,own:['w0','h1','s0','f0','f7','o0','o1'],use:{w:'w0',h:'h1',s:'s0',f:'f0',o:'o1'},mute:0,daily:{}});
 let save=FRESH();
 function adopt(d){if(!d||typeof d!=='object')return;
  if(d.v===2){const up=n=>+n>=5?+n+5:+n;d={...d,v:3,daily:{},unlocked:up(d.unlocked||0),own:[...(d.own||[]),'f7','o0','o1'],best:Object.fromEntries(Object.entries(d.best||{}).map(([k,b])=>[up(k),b]))};} // the forest went in as world 2, so later levels moved up by five
- if(d.v===3){const to=n=>[0,1,2,4,7][Math.floor(n/5)]*10+n%5,open=[];for(let i=0;i<=Math.min(24,d.unlocked||0);i++)open.push(to(i));d={...d,v:4,daily:{},open,best:Object.fromEntries(Object.entries(d.best||{}).map(([k,b])=>[to(+k),b]))};delete d.unlocked;} // 25 levels became 100: the old ones open their worlds
+ if(d.v===3){const to=n=>[0,1,2,4,7][Math.floor(n/5)]*10+n%5;d={...d,v:4,daily:{},best:Object.fromEntries(Object.entries(d.best||{}).map(([k,b])=>[to(+k),b]))};delete d.unlocked;} // 25 levels became 100: finished ones stay finished
  if(d.v===4){save={...FRESH(),...d,use:{...FRESH().use,...d.use}};return;}
  if(d.unlocked!=null){save.unlocked=d.unlocked;for(const b of Object.values(d.best||{}))save.cheese+=(b.c||0)*3;}} // first version's saves: keep progress, turn its cheese into money
 try{adopt(JSON.parse(localStorage.getItem('rolly-save')||'null'));}catch(e){}
