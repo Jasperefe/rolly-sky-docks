@@ -10,9 +10,10 @@ The game needs an internet connection when opened from `index.html`, because thr
 |---|---|
 | `01-page.html` | Page, styles, menus and loading screen |
 | `02-core.js` | World colours, saving, textures, docks and forest pieces |
+| `02b-graphics.js` | Light, reflections, glow, blur and the Low / Medium / Max switch |
 | `03-languages.js` | All texts in 14 languages |
 | `03b-ads.js` | Ads, daily gifts, lucky wheel and treasure chest |
-| `03c-pictures.js` | World pictures for the level list |
+| `03c-pictures.js` | Pictures of the worlds and shop items |
 | `04-levels.js` | The 100 levels |
 | `05-lands.js` | Candy, snow, garden, cloud and cave worlds |
 | `06-world.js` | Weather, the mouse, shop items and the level builder |
@@ -28,5 +29,9 @@ After a change, run `./build.sh` and then `python3 tools/make-gamedistribution.p
 
 - **Interstitials:** on the first Play, then after every level, won or lost. Never during play or in the pause menu.
 - **Rewarded ads:** only when the player taps one.
+
+## Checkpoints
+
+A fall puts the player back at the last checkpoint. When the time runs out, "Continue from checkpoint" does the same with enough time to finish. Leaving to the menu starts the level again.
 
 The store pictures are in `thumbnails`.
